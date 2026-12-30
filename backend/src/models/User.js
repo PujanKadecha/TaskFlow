@@ -1,0 +1,70 @@
+import mongoose from "mongoose";
+import bcrypt from "bcryptjs";
+
+const userSchema = new mongoose.Schema({
+    name: {
+        type: String,
+        required: [true, "Name is required"],
+        trim: true,
+        minlength: 2,
+        maxlength: 50
+    },
+
+    email: {
+        type: String,
+        required: [true, "Email is required"],
+        unique: true,
+        lowercase: true,
+        trim: true
+    },
+
+    password: {
+        type: String,
+        required: [true, "Password is required"],
+        minlength: 8,
+        select: false
+    },
+
+    role: {
+        type: String,
+        enum: ["admin", "manager", "member"],
+        default: "member"
+    },
+
+    avatar: {
+        type: String,
+        default: ""
+    },
+    isActive: {
+        type: Boolean,
+        default: true
+    },
+    tokenVersion:{
+        type:Number,
+        default:0
+    }
+},
+    {
+        timestamps: true
+    }
+);
+
+userSchema.pre("save", async function () {
+    if (!this.isModified("password")) return;
+
+    if (typeof this.password !== "string") {
+        throw new Error("Password must be a string.");
+    }
+
+    const salt = await bcrypt.genSalt(12);
+    this.password = await bcrypt.hash(this.password, salt);
+});
+
+userSchema.methods.comparePassword = async function (enteredPassword) {
+    return await bcrypt.compare(enteredPassword, this.password);
+};
+
+const User = mongoose.model("User", userSchema);
+
+export default User;
+
