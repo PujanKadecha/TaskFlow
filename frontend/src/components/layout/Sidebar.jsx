@@ -18,7 +18,7 @@ const navigation = [
   { label: "Projects", path: "/projects", icon: FolderKanban },
   { label: "My Tasks", path: "/tasks", icon: CheckSquare },
   {
-    name: "Kanban Board",
+    label: "Kanban Board",
     path: "/kanban",
     icon: KanbanSquare,
   },
