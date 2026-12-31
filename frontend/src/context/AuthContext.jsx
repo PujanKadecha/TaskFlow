@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 
-import api from "../services/api";
+import api, { TOKEN_KEY } from "../services/api";
 
 const AuthContext = createContext(null);
 
@@ -20,6 +20,7 @@ export function AuthProvider({ children }) {
             null,
         );
       } catch {
+        localStorage.removeItem(TOKEN_KEY);
         setUser(null);
       } finally {
         setLoading(false);
@@ -31,6 +32,10 @@ export function AuthProvider({ children }) {
 
   const login = async (credentials) => {
     const response = await api.post("/auth/login", credentials);
+
+    if (response.data.token) {
+      localStorage.setItem(TOKEN_KEY, response.data.token);
+    }
 
     const loggedInUser =
       response.data.user ||
@@ -61,6 +66,7 @@ export function AuthProvider({ children }) {
     try {
       await api.post("/auth/logout");
     } finally {
+      localStorage.removeItem(TOKEN_KEY);
       setUser(null);
     }
   };

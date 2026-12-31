@@ -1,4 +1,4 @@
-import api from "./api";
+import api, { TOKEN_KEY } from "./api";
 
 // Get logged-in user's profile
 export const getMyProfile = async () => {
@@ -15,6 +15,7 @@ export const updateMyProfile = async (profileData) => {
 // Change account password
 export const changeMyPassword = async (passwordData) => {
   const response = await api.patch("/users/change-password", passwordData);
+  localStorage.removeItem(TOKEN_KEY);
 
   return response.data;
 };

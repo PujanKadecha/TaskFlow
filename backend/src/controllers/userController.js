@@ -1,4 +1,5 @@
 import User from "../models/User.js";
+import { getCookieOptions } from "./authController.js";
 
 // GET /api/users/profile
 export const getMyProfile = async (req, res) => {
@@ -186,12 +187,7 @@ export const changeMyPassword = async (req, res) => {
     user.tokenVersion = (user.tokenVersion || 0) + 1;
     await user.save();
 
-    res.clearCookie("taskflow_token", {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-    });
+    res.clearCookie("taskflow_token", getCookieOptions());
 
     return res.status(200).json({
       success: true,
